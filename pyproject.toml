@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cadfea"
+version = "0.1.0"
+description = "Engine of the cad-fea Claude Code plugin. Closed design loop: parametric CAD (Inventor) + hand calc + FEA (Abaqus), with the hand calc corrected by the FEA until the verified margin is just above zero"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["numpy", "scipy", "matplotlib"]
+
+[project.optional-dependencies]
+inventor = ["pywin32; sys_platform == 'win32'"]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["cadfea", "cadfea.cad", "cadfea.fea"]
+
+[tool.setuptools.package-data]
+"cadfea.fea" = ["kernel/*.py"]

@@ -1,0 +1,5 @@
+iter,R,t,objective,screen_max_u,screen_peak_mises,screen_peak_mises_ip,fea_max_u,fea_peak_mises,fea_peak_mises_ip,c_max_u,c_peak_mises,c_peak_mises_ip,ms_fea_min
+1,15.2566,2.9417,11.9745,nan,190.89,nan,0.070867,318.42,307.34,nan,1.6681,nan,-0.3945
+2,12.0000,6.2198,18.6014,nan,126.24,nan,0.043295,195.45,189.62,nan,1.5483,nan,-0.0136
+3,12.0000,6.3657,19.0376,nan,123.35,nan,0.042311,192.26,185.25,nan,1.5587,nan,+0.0028
+4,12.0000,6.4090,19.1672,nan,122.51,nan,0.042027,190.16,183.91,nan,1.5522,nan,+0.0139

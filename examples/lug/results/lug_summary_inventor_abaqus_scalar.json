@@ -1,0 +1,33 @@
+{
+ "backends": "inventor_abaqus_scalar",
+ "converged": true,
+ "reason": "FEA margin +0.007 in band, correction factor stable (0.003)",
+ "iterations": 2,
+ "cad_fea_runs": 3,
+ "best_iter": 2,
+ "design": {
+  "R": 15.257,
+  "t": 4.907
+ },
+ "mass_g": 19.97,
+ "volume_hand_mm3": 7397.9,
+ "volume_cad_mm3": 7398.0,
+ "peak_mises_fea_MPa": 191.42,
+ "peak_mises_hand_calc_MPa": 114.44,
+ "correction_factor": 1.6727,
+ "ms_yield_fea": 0.0072,
+ "allowable": "Fty 241.0 MPa, FoS 1.25",
+ "mesh_check": {
+  "ok": true,
+  "mesh_factor_loop": 0.7,
+  "mesh_factor_check": 0.35,
+  "n_elements_loop": 37497,
+  "peak_change": -0.0112,
+  "ms_yield_fine": 0.0186,
+  "n_elements_fine": 190080
+ },
+ "files": {
+  "json": "<repo>\\examples\\lug\\results\\lug_inventor_abaqus_scalar_history.json",
+  "csv": "<repo>\\examples\\lug\\results\\lug_inventor_abaqus_scalar_history.csv"
+ }
+}

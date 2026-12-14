@@ -1,0 +1,33 @@
+{
+ "backends": "inventor_abaqus_linear",
+ "converged": true,
+ "reason": "the model proposes the best verified design again (step 0.002): converged there (MS +0.003)",
+ "iterations": 4,
+ "cad_fea_runs": 11,
+ "best_iter": 3,
+ "design": {
+  "R": 12.0,
+  "t": 6.366
+ },
+ "mass_g": 19.04,
+ "volume_hand_mm3": 7051.0,
+ "volume_cad_mm3": 7051.0,
+ "peak_mises_fea_MPa": 192.26,
+ "peak_mises_hand_calc_MPa": 123.35,
+ "correction_factor": 1.5587,
+ "ms_yield_fea": 0.0028,
+ "allowable": "Fty 241.0 MPa, FoS 1.25",
+ "mesh_check": {
+  "ok": true,
+  "mesh_factor_loop": 0.7,
+  "mesh_factor_check": 0.35,
+  "n_elements_loop": 45085,
+  "peak_change": -0.015,
+  "ms_yield_fine": 0.0181,
+  "n_elements_fine": 275449
+ },
+ "files": {
+  "json": "<repo>\\examples\\lug\\results\\lug_inventor_abaqus_linear_history.json",
+  "csv": "<repo>\\examples\\lug\\results\\lug_inventor_abaqus_linear_history.csv"
+ }
+}

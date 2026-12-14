@@ -1,0 +1,22 @@
+{
+  "name": "cad-fea",
+  "description": "Claude Code plugin marketplace: closed-loop CAD + FEA sizing (Inventor + Abaqus)",
+  "owner": {
+    "name": "Ivan Sushko"
+  },
+  "plugins": [
+    {
+      "name": "cad-fea",
+      "source": "./",
+      "description": "Claude Code plugin for CAD + FEA: size structural parts with a closed loop of hand calc, Inventor and Abaqus.",
+      "category": "engineering",
+      "tags": [
+        "claude-code-plugin",
+        "cad",
+        "fea",
+        "abaqus",
+        "inventor"
+      ]
+    }
+  ]
+}
