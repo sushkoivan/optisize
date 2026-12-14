@@ -2,7 +2,18 @@
 
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757) ![CAD: Autodesk Inventor](https://img.shields.io/badge/CAD-Autodesk%20Inventor-555) ![FEA: Abaqus](https://img.shields.io/badge/FEA-Abaqus-555) ![License: MIT](https://img.shields.io/badge/license-MIT-555)
 
-Minimum-mass sizing of structural parts by Claude: hand calc → Inventor (COM) → STEP → Abaqus → correction of the hand calc → repeat until 0 ≤ MS<sub>FEA</sub> ≤ 0.03, then a mesh check.
+cad-fea is a Claude Code plugin that lets Claude size structural parts against finite element analysis. You give it a part, its loads, the material allowable and the factor of safety. Claude sets up three things: a hand calculation of the governing stress, a parametric CAD model in Autodesk Inventor, and an Abaqus model of the part. It then runs a closed optimisation loop until it finds the lightest design whose FEA margin of safety is just above zero.
+
+The loop uses each analysis for what it is good at. The hand calc runs in milliseconds, so the optimiser can search the whole design space on it, but it misses stress concentrations and real load paths. The FEA captures those but takes minutes per run. Each iteration therefore:
+
+1. optimises the design on the hand calc, multiplied by a correction factor *c*,
+2. sets the resulting dimensions as Inventor user parameters and exports a STEP file,
+3. imports the STEP into Abaqus, meshes, solves, and checks equilibrium and geometry,
+4. updates *c* = σ<sub>FEA</sub> / σ<sub>hand</sub> at that design.
+
+In first-order mode Claude also measures how *c* changes with each variable (one extra FEA run per variable), so the corrected hand calc matches the FEA in value and slope. The loop then converges to the optimum of the FEA model rather than that of the hand calc. A trust region keeps a step only if the FEA confirms it is feasible and lighter. The loop stops when 0 ≤ MS<sub>FEA</sub> ≤ 0.03 and the design stops moving. The final design is re-run with half the element size, so every reported number is a mesh-checked FEA result.
+
+The plugin has two parts: four skills that tell Claude how to do each step (sizing workflow, Abaqus scripting, Inventor automation, verification), and the Python engine `cadfea` that runs the loop.
 
 ```
 /plugin install cad-fea --marketplace sushkoivan/cad-fea
@@ -17,7 +28,7 @@ Minimum-mass sizing of structural parts by Claude: hand calc → Inventor (COM) 
 
 Requires Windows, Python ≥ 3.9, Inventor (tested 2026), Abaqus/CAE (tested 2023). Without them: fake FEA only. Check: `python cadfea/doctor.py`.
 
-![Loop](docs/img/loop.svg)
+![Loop](docs/img/loop.png)
 
 ## Example: pin-loaded lug
 

@@ -209,9 +209,67 @@ def fig_contours():
     return out
 
 
+def fig_diagram():
+    """Flowchart of the loop, black and white, same fonts as the other figures."""
+    from matplotlib.patches import FancyArrowPatch, Polygon, Rectangle
+
+    fig, ax = plt.subplots(figsize=(S.DOUBLE, 3.3))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(-10, 39)
+    ax.set_axis_off()
+    W, H = 20.5, 12.5
+
+    def box(x, y, title, detail):
+        ax.add_patch(Rectangle((x - W / 2, y - H / 2), W, H, fc="white", ec=S.BLACK, lw=0.8))
+        ax.text(x, y + 3.7, title, ha="center", va="center", fontsize=8.5)
+        ax.text(x, y - 1.6, detail, ha="center", va="center", fontsize=7, linespacing=1.25)
+
+    def arrow(p, q, label=None, at=None, ha="center", va="bottom"):
+        ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=8, lw=0.8, color=S.BLACK,
+                                     shrinkA=0, shrinkB=0))
+        if label:
+            ax.text(*(at or ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 0.8)), label, ha=ha, va=va, fontsize=7)
+
+    yt, yb = 31.0, 12.0
+    xs = [11.5, 37.0, 62.5, 88.0]
+    box(xs[0], yt, "Problem definition", "loads, material, FoS\nvariables, bounds\nobjective")
+    box(xs[1], yt, "Optimisation", r"min $m(\mathbf{x})$" + "\n" + r"hand calc $\times\,c(\mathbf{x})$" + "\nSciPy SLSQP")
+    box(xs[2], yt, "Parametric CAD", "Autodesk Inventor (COM)\nset parameters\nexport STEP")
+    box(xs[3], yt, "FEA", "Abaqus/CAE, C3D10\n" + r"$\sigma_\mathrm{peak}$, $\Sigma RF$" + "\nbounding box")
+    box(xs[1], yb, "Correction", r"$c = \sigma_\mathrm{FEA}\,/\,\sigma_\mathrm{hand}$" + "\n" + r"$\nabla c$ by finite" + "\ndifferences")
+    box(xs[3], -2.5, "Final check", "mesh at half\nelement size\nreport")
+
+    for i in range(3):
+        arrow((xs[i] + W / 2, yt), (xs[i + 1] - W / 2, yt))
+    ax.text((xs[1] + xs[2]) / 2, yt + 0.9, r"$\mathbf{x}_k$", ha="center", va="bottom", fontsize=7.5)
+    ax.text((xs[2] + xs[3]) / 2, yt + 0.9, ".stp", ha="center", va="bottom", fontsize=7.5)
+
+    # decision
+    dx, dy, hw, hh = xs[2], yb, 9.5, 6.0
+    ax.add_patch(Polygon([(dx - hw, dy), (dx, dy + hh), (dx + hw, dy), (dx, dy - hh)], closed=True,
+                         fc="white", ec=S.BLACK, lw=0.8))
+    ax.text(dx, dy + 0.9, r"$0 \leq \mathrm{MS}_\mathrm{FEA} \leq 0.03$", ha="center", va="center", fontsize=7)
+    ax.text(dx, dy - 1.6, "and converged?", ha="center", va="center", fontsize=7)
+    # FEA -> decision: down from FEA, left into the diamond's right corner
+    ax.plot([xs[3], xs[3]], [yt - H / 2, dy], color=S.BLACK, lw=0.8)
+    arrow((xs[3], dy), (dx + hw, dy))
+    ax.text(xs[3] + 1.0, (yt - H / 2 + dy) / 2, r"$\mathrm{MS}_\mathrm{FEA}$", ha="left", va="center", fontsize=7.5)
+    arrow((dx - hw, dy), (xs[1] + W / 2, yb), "no")
+    ax.plot([dx, dx], [dy - hh, -2.5], color=S.BLACK, lw=0.8)
+    arrow((dx, -2.5), (xs[3] - W / 2, -2.5))
+    ax.text(dx + 1.0, dy - hh - 1.6, "yes", ha="left", va="center", fontsize=7)
+    arrow((xs[1], yb + H / 2), (xs[1], yt - H / 2))
+    ax.text(xs[1] + 1.0, (yb + yt) / 2, "corrected\nhand calc", ha="left", va="center", fontsize=7)
+
+    out = os.path.join(IMG, "loop.png")
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
 if __name__ == "__main__":
     os.makedirs(IMG, exist_ok=True)
-    for f in (fig_validation, fig_loop, fig_contours):
+    for f in (fig_diagram, fig_validation, fig_loop, fig_contours):
         try:
             print(f.__name__, "->", f())
         except FileNotFoundError as e:
