@@ -1,4 +1,4 @@
-"""cadfea: a closed design loop of parametric CAD, a cheap hand-calc screen and FEA.
+"""optisize: a closed design loop of parametric CAD, a cheap hand-calc screen and FEA.
 
 The idea in one line: optimise on the hand calc (milliseconds), verify the optimum with CAD + FEA
 (minutes), correct the hand calc with what the FEA saw, repeat until the FEA-verified design has a

@@ -1,4 +1,4 @@
-"""Check what this machine can run:  python -m cadfea.doctor   (or python cadfea/doctor.py)
+"""Check what this machine can run:  python -m optisize.doctor   (or python optisize/doctor.py)
 
 Prints one line per item: Python packages, Abaqus command and release, Inventor COM server, pywin32.
 Exit code 0 if the hand-calc + fake-FEA path works (numpy, scipy, matplotlib); CAD/FEA items are reported only.

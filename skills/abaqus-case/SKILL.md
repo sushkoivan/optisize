@@ -1,11 +1,11 @@
 ---
 name: abaqus-case
-description: "Write, run or debug an Abaqus/CAE noGUI Python case script that builds or imports (STEP) a part, meshes, loads, solves and returns results as JSON, using the cad-fea kernel. Use when scripting Abaqus from Python, when an Abaqus script fails with odd TypeErrors (unicode, sum, job name), or when extracting peak stresses from an odb."
+description: "Write, run or debug an Abaqus/CAE noGUI Python case script that builds or imports (STEP) a part, meshes, loads, solves and returns results as JSON, using the optisize kernel. Use when scripting Abaqus from Python, when an Abaqus script fails with odd TypeErrors (unicode, sum, job name), or when extracting peak stresses from an odb."
 ---
 
 # Abaqus case scripts
 
-Template: `${CLAUDE_PLUGIN_ROOT}/examples/lug/abaqus_lug.py`. Kernel: `${CLAUDE_PLUGIN_ROOT}/cadfea/fea/kernel/abq_kernel.py` (read it, it is short).
+Template: `${CLAUDE_PLUGIN_ROOT}/examples/lug/abaqus_lug.py`. Kernel: `${CLAUDE_PLUGIN_ROOT}/optisize/fea/kernel/abq_kernel.py` (read it, it is short).
 
 ## Protocol
 
@@ -61,4 +61,4 @@ Loads and checks:
 - always check the clamp reaction equals the applied load (within about 1 %) and the bounding box equals the parameters
 - seed the stress raiser explicitly (`seedEdgeBySize(..., constraint=FINER)`) and scale every size by `mesh_factor`
 
-Redraw a picture later without re-solving: `cadfea.fea.contour(odb, png, view, vmin, vmax)`.
+Redraw a picture later without re-solving: `optisize.fea.contour(odb, png, view, vmin, vmax)`.

@@ -4,14 +4,14 @@ description: "Size or lighten a structural part (bracket, lug, plate, flange, fi
 argument-hint: "[part and load description]"
 ---
 
-# Size a part with the CAD-FEA loop
+# Size a part with Optisize
 
-The engine is the Python package at `${CLAUDE_PLUGIN_ROOT}/cadfea`. A worked example (pin-loaded lug) is in `${CLAUDE_PLUGIN_ROOT}/examples/lug/`. Read its four files before writing your own: `lug.py` (hand calc), `abaqus_lug.py` (case script), `make_inventor_template.py` (CAD template), `run_loop.py` (driver).
+The engine is the Python package at `${CLAUDE_PLUGIN_ROOT}/optisize`. A worked example (pin-loaded lug) is in `${CLAUDE_PLUGIN_ROOT}/examples/lug/`. Read its four files before writing your own: `lug.py` (hand calc), `abaqus_lug.py` (case script), `make_inventor_template.py` (CAD template), `run_loop.py` (driver).
 
 ## 1. Check the machine
 
 ```
-python "${CLAUDE_PLUGIN_ROOT}/cadfea/doctor.py"
+python "${CLAUDE_PLUGIN_ROOT}/optisize/doctor.py"
 ```
 It reports numpy/scipy/matplotlib, pywin32, the Abaqus command and the Inventor COM server, and which paths can run (fake FEA, Abaqus only, full loop). Ask before installing packages (`pip install numpy scipy matplotlib pywin32`). If Abaqus is not on PATH, set `ABAQUS_CMD`.
 
@@ -29,7 +29,7 @@ Ask in one batch for whatever is missing:
 - `problem.py`: a `Problem` subclass (see `lug.py`). `screen()` returns hand-calc estimates under the **same keys** the FEA returns (e.g. `peak_mises`). A simple formula with the right trend is enough: the loop corrects its level from the FEA.
 - geometry: an Inventor template whose user parameters have the same names as the variables (skill `inventor-part`), or draw the geometry inside the case script.
 - `case_abaqus.py`: the Abaqus case script (skill `abaqus-case`).
-- `run.py`: builds `CalibratedLoop(problem, fea=AbaqusFea("case_abaqus.py"), cad=InventorCad("part.ipt") or NoCad(), correction=..., mesh=...)`, runs it, saves with `cadfea.report.save` and `report.plot`.
+- `run.py`: builds `CalibratedLoop(problem, fea=AbaqusFea("case_abaqus.py"), cad=InventorCad("part.ipt") or NoCad(), correction=..., mesh=...)`, runs it, saves with `optisize.report.save` and `report.plot`.
 
 Put the engine on the path in every script: `sys.path.insert(0, r"${CLAUDE_PLUGIN_ROOT}")`.
 
@@ -52,4 +52,4 @@ Put the engine on the path in every script: `sys.path.insert(0, r"${CLAUDE_PLUGI
 
 ## 7. Report
 
-A short table (design, mass, FEA peak, MS, number of runs) plus pictures: the contour of the final design on a fixed colour scale (`cadfea.fea.contour(..., vmin, vmax)`) and the loop figure (`report.plot`). Use `cadfea.plotstyle` for any new figure (skill `fea-check`). State the limits: linear elastic, load model, what the criterion does not cover.
+A short table (design, mass, FEA peak, MS, number of runs) plus pictures: the contour of the final design on a fixed colour scale (`optisize.fea.contour(..., vmin, vmax)`) and the loop figure (`report.plot`). Use `optisize.plotstyle` for any new figure (skill `fea-check`). State the limits: linear elastic, load model, what the criterion does not cover.

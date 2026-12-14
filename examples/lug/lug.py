@@ -25,7 +25,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-from cadfea import Problem, Variable, margin_of_safety  # noqa: E402
+from optisize import Problem, Variable, margin_of_safety  # noqa: E402
 
 # ---------------------------------------------------------------- inputs (mm, N, MPa, t/mm^3)
 FIXED = {

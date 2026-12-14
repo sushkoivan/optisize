@@ -1,13 +1,13 @@
 {
-  "name": "cad-fea",
-  "displayName": "CAD-FEA",
+  "name": "optisize",
+  "displayName": "Optisize",
   "version": "0.1.0",
   "description": "Claude Code plugin for CAD + FEA: Claude sizes structural parts with a closed loop of hand calc, parametric CAD (Autodesk Inventor) and FEA (Abaqus), sets up the Inventor template and Abaqus case script, runs the loop and checks mesh convergence.",
   "author": {
     "name": "Ivan Sushko"
   },
-  "homepage": "https://github.com/sushkoivan/cad-fea",
-  "repository": "https://github.com/sushkoivan/cad-fea",
+  "homepage": "https://github.com/sushkoivan/optisize",
+  "repository": "https://github.com/sushkoivan/optisize",
   "license": "MIT",
   "keywords": [
     "claude-code",

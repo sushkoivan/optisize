@@ -19,10 +19,10 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
-from cadfea import CalibratedLoop  # noqa: E402
-from cadfea import report  # noqa: E402
-from cadfea.cad import NoCad  # noqa: E402
-from cadfea.fea import AbaqusFea, FakeFea  # noqa: E402
+from optisize import CalibratedLoop  # noqa: E402
+from optisize import report  # noqa: E402
+from optisize.cad import NoCad  # noqa: E402
+from optisize.fea import AbaqusFea, FakeFea  # noqa: E402
 from lug import FOS, FTY, LugProblem, volume_mm3  # noqa: E402
 
 
@@ -44,7 +44,7 @@ def main():
     a = ap.parse_args()
 
     if a.cad == "inventor":
-        from cadfea.cad import InventorCad
+        from optisize.cad import InventorCad
         tpl = os.path.join(HERE, "cad", "lug_template.ipt")
         if not os.path.exists(tpl):
             sys.exit("no template: run  python examples/lug/make_inventor_template.py  first")

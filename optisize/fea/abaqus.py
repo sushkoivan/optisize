@@ -6,7 +6,7 @@ Abaqus <= 2023, 3.x from 2024, so it must work in both):
     abaqus cae noGUI=<case script> -- input.json result.json
 
 input.json   {"params": {...}, "step_file": path or null, "job": "<tag>", "mesh_factor": 1.0,
-              "cpus": 4, "kernel_dir": "<path of cadfea/fea/kernel>"}
+              "cpus": 4, "kernel_dir": "<path of optisize/fea/kernel>"}
 result.json  {"responses": {...}, "files": {...}, "info": {...}}  written by the script
 
 The case script adds kernel_dir to sys.path and uses abq_kernel for the common steps (STEP import,

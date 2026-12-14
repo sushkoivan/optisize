@@ -21,7 +21,7 @@ Say plainly which checks were not done.
 
 ## Figures
 
-Use `cadfea.plotstyle` (`S.apply()`, then `S.panel`, `S.integer_xticks`, `S.log_xticks`, `S.plain_y`):
+Use `optisize.plotstyle` (`S.apply()`, then `S.panel`, `S.integer_xticks`, `S.log_xticks`, `S.plain_y`):
 - serif text, ticks inward on all four sides, no chart titles (captions instead), panel letters (a), (b), (c)
 - every axis: quantity, symbol and unit in brackets, e.g. `Peak $\sigma_\mathrm{vM}$ vs. finest mesh (%)`
 - black and grey for data, one accent colour; filled vs open markers for two variants of the same thing

@@ -192,7 +192,7 @@ def contour_png(odb_path, png, title="", view="Iso", deform_scale=1.0, vmin=None
     from odbAccess import openOdb
     import visualization  # noqa: F401  (registers the odb display)
     odb = session.openOdb(name=str(odb_path), readOnly=True)
-    vp = session.Viewport(name="CADFEA", origin=(0, 0), width=300, height=200)
+    vp = session.Viewport(name="OPTISIZE", origin=(0, 0), width=300, height=200)
     vp.setValues(displayedObject=odb)
     vp.makeCurrent()
     st = odb.steps.keys()[-1]

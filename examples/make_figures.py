@@ -15,9 +15,9 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
-from cadfea import plotstyle as S  # noqa: E402
-from cadfea import report  # noqa: E402
-from cadfea.loop import LoopResult  # noqa: E402
+from optisize import plotstyle as S  # noqa: E402
+from optisize import report  # noqa: E402
+from optisize.loop import LoopResult  # noqa: E402
 
 S.apply()
 import matplotlib  # noqa: E402

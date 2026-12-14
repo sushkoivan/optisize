@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cadfea"
+name = "optisize"
 version = "0.1.0"
-description = "Engine of the cad-fea Claude Code plugin. Closed design loop: parametric CAD (Inventor) + hand calc + FEA (Abaqus), with the hand calc corrected by the FEA until the verified margin is just above zero"
+description = "Engine of the Optisize Claude Code plugin. Closed design loop: parametric CAD (Inventor) + hand calc + FEA (Abaqus), with the hand calc corrected by the FEA until the verified margin is just above zero"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -16,7 +16,7 @@ inventor = ["pywin32; sys_platform == 'win32'"]
 dev = ["pytest"]
 
 [tool.setuptools]
-packages = ["cadfea", "cadfea.cad", "cadfea.fea"]
+packages = ["optisize", "optisize.cad", "optisize.fea"]
 
 [tool.setuptools.package-data]
-"cadfea.fea" = ["kernel/*.py"]
+"optisize.fea" = ["kernel/*.py"]

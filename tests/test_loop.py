@@ -10,8 +10,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "examples", "lug"))
 
-from cadfea import CalibratedLoop, Design, Problem, Variable, margin_of_safety  # noqa: E402
-from cadfea.fea import FakeFea  # noqa: E402
+from optisize import CalibratedLoop, Design, Problem, Variable, margin_of_safety  # noqa: E402
+from optisize.fea import FakeFea  # noqa: E402
 from lug import FIXED, LugProblem, kt_heywood, volume_mm3  # noqa: E402
 
 

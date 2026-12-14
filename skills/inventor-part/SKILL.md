@@ -1,11 +1,11 @@
 ---
 name: inventor-part
-description: "Create or drive a parametric Autodesk Inventor part from Python through COM (pywin32): add user parameters, sketch and extrude, set parameter values, update, export STEP, read volume and bounding box. Use when Inventor geometry has to follow numbers from a script, or when building a CAD template for the CAD-FEA loop."
+description: "Create or drive a parametric Autodesk Inventor part from Python through COM (pywin32): add user parameters, sketch and extrude, set parameter values, update, export STEP, read volume and bounding box. Use when Inventor geometry has to follow numbers from a script, or when building a CAD template for the Optisize loop."
 ---
 
 # Parametric Inventor parts from Python
 
-Backend: `${CLAUDE_PLUGIN_ROOT}/cadfea/cad/inventor.py` (`InventorCad(template.ipt)`). Template builder example: `${CLAUDE_PLUGIN_ROOT}/examples/lug/make_inventor_template.py`.
+Backend: `${CLAUDE_PLUGIN_ROOT}/optisize/cad/inventor.py` (`InventorCad(template.ipt)`). Template builder example: `${CLAUDE_PLUGIN_ROOT}/examples/lug/make_inventor_template.py`.
 
 ## How the loop uses a template
 

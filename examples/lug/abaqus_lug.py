@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Abaqus/CAE case script for the pin-loaded lug (runs inside Abaqus, noGUI).
 
-    abaqus cae noGUI=abaqus_lug.py -- input.json result.json      (cadfea.fea.AbaqusFea does this)
+    abaqus cae noGUI=abaqus_lug.py -- input.json result.json      (optisize.fea.AbaqusFea does this)
 
 Geometry: STEP from the CAD backend if input.json has one, else drawn here from the parameters.
 Either way the meshed part is checked against the parameters (bounding box) before solving.

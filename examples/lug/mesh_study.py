@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
-from cadfea.fea import AbaqusFea  # noqa: E402
+from optisize.fea import AbaqusFea  # noqa: E402
 from lug import FIXED  # noqa: E402
 
 LEVELS = [1.0, 0.7, 0.5, 0.35]      # 0.25 needs > 25 GB RAM

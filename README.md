@@ -1,8 +1,8 @@
-# cad-fea: Claude Code plugin for CAD + FEA
+# Optisize: Claude Code plugin for CAD + FEA
 
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757) ![CAD: Autodesk Inventor](https://img.shields.io/badge/CAD-Autodesk%20Inventor-555) ![FEA: Abaqus](https://img.shields.io/badge/FEA-Abaqus-555) ![License: MIT](https://img.shields.io/badge/license-MIT-555)
 
-cad-fea is a Claude Code plugin that lets Claude size structural parts against finite element analysis. You give it a part, its loads, the material allowable and the factor of safety. Claude sets up three things: a hand calculation of the governing stress, a parametric CAD model in Autodesk Inventor, and an Abaqus model of the part. It then runs a closed optimisation loop until it finds the lightest design whose FEA margin of safety is just above zero.
+Optisize is a Claude Code plugin that lets Claude size structural parts against finite element analysis. You give it a part, its loads, the material allowable and the factor of safety. Claude sets up three things: a hand calculation of the governing stress, a parametric CAD model in Autodesk Inventor, and an Abaqus model of the part. It then runs a closed optimisation loop until it finds the lightest design whose FEA margin of safety is just above zero.
 
 The loop uses each analysis for what it is good at. The hand calc runs in milliseconds, so the optimiser can search the whole design space on it, but it misses stress concentrations and real load paths. The FEA captures those but takes minutes per run. Each iteration therefore:
 
@@ -13,20 +13,20 @@ The loop uses each analysis for what it is good at. The hand calc runs in millis
 
 In first-order mode Claude also measures how *c* changes with each variable (one extra FEA run per variable), so the corrected hand calc matches the FEA in value and slope. The loop then converges to the optimum of the FEA model rather than that of the hand calc. A trust region keeps a step only if the FEA confirms it is feasible and lighter. The loop stops when 0 ≤ MS<sub>FEA</sub> ≤ 0.03 and the design stops moving. The final design is re-run with half the element size, so every reported number is a mesh-checked FEA result.
 
-The plugin has two parts: four skills that tell Claude how to do each step (sizing workflow, Abaqus scripting, Inventor automation, verification), and the Python engine `cadfea` that runs the loop.
+The plugin has two parts: four skills that tell Claude how to do each step (sizing workflow, Abaqus scripting, Inventor automation, verification), and the Python engine `optisize` that runs the loop.
 
 ```
-/plugin install cad-fea --marketplace sushkoivan/cad-fea
+/plugin install optisize --marketplace sushkoivan/optisize
 ```
 
 | Skill | Scope |
 |---|---|
-| `/cad-fea:size-part` | full loop: inputs, hand calc, CAD template, case script, mesh study, run, report |
-| `/cad-fea:abaqus-case` | Abaqus/CAE noGUI scripts, Python 2.7 pitfalls, odb extraction |
-| `/cad-fea:inventor-part` | parametric Inventor parts via COM, STEP export |
-| `/cad-fea:fea-check` | mesh convergence, textbook validation, equilibrium, figures |
+| `/optisize:size-part` | full loop: inputs, hand calc, CAD template, case script, mesh study, run, report |
+| `/optisize:abaqus-case` | Abaqus/CAE noGUI scripts, Python 2.7 pitfalls, odb extraction |
+| `/optisize:inventor-part` | parametric Inventor parts via COM, STEP export |
+| `/optisize:fea-check` | mesh convergence, textbook validation, equilibrium, figures |
 
-Requires Windows, Python ≥ 3.9, Inventor (tested 2026), Abaqus/CAE (tested 2023). Without them: fake FEA only. Check: `python cadfea/doctor.py`.
+Requires Windows, Python ≥ 3.9, Inventor (tested 2026), Abaqus/CAE (tested 2023). Without them: fake FEA only. Check: `python optisize/doctor.py`.
 
 ![Loop](docs/img/loop.png)
 
@@ -104,7 +104,7 @@ res = CalibratedLoop(MyPart(), fea=AbaqusFea("case.py"), cad=InventorCad("part.i
                      correction="linear", mesh=0.7).run()
 ```
 
-Template: Inventor user parameters named as the variables. Case script protocol: `abaqus cae noGUI=case.py -- input.json result.json`, helpers in `cadfea/fea/kernel/abq_kernel.py`.
+Template: Inventor user parameters named as the variables. Case script protocol: `abaqus cae noGUI=case.py -- input.json result.json`, helpers in `optisize/fea/kernel/abq_kernel.py`.
 
 ## Limits
 
@@ -117,7 +117,7 @@ Template: Inventor user parameters named as the variables. Case script protocol:
 ```
 .claude-plugin/       manifest, marketplace, icon
 skills/               4 skills
-cadfea/               loop, variables, report, plot style, doctor
+optisize/               loop, variables, report, plot style, doctor
   cad/                Inventor COM backend, no-CAD backend
   fea/                Abaqus runner, fake FEA
   fea/kernel/         runs inside Abaqus (Python 2.7 / 3)
