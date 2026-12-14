@@ -2,132 +2,117 @@
 
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757) ![CAD: Autodesk Inventor](https://img.shields.io/badge/CAD-Autodesk%20Inventor-555) ![FEA: Abaqus](https://img.shields.io/badge/FEA-Abaqus-555) ![License: MIT](https://img.shields.io/badge/license-MIT-555)
 
-A Claude Code plugin that sizes structural parts with a closed loop of **hand calc, parametric CAD (Autodesk Inventor) and FEA (Abaqus)**. Claude writes the hand calc, the Inventor template and the Abaqus case script, then runs the loop: optimise on the hand calc, verify in Inventor + Abaqus, correct the hand calc with what the FEA saw, repeat until the FEA-verified margin of safety sits just above zero. Then it checks mesh convergence and reports.
+Minimum-mass sizing of structural parts by Claude: hand calc → Inventor (COM) → STEP → Abaqus → correction of the hand calc → repeat until 0 ≤ MS<sub>FEA</sub> ≤ 0.03, then a mesh check.
 
 ```
 /plugin install cad-fea --marketplace sushkoivan/cad-fea
 ```
 
-Then ask, for example: *"Size this aluminium bracket for 3 kN with FoS 1.5, thickness and fillet radius free"* or run `/cad-fea:size-part`.
-
-| Skill | What Claude does with it |
+| Skill | Scope |
 |---|---|
-| `size-part` | the whole loop: inputs, hand calc, CAD, case script, mesh study, run, verified report |
-| `abaqus-case` | writes and debugs Abaqus/CAE noGUI scripts (Python 2.7 pitfalls, odb extraction) |
-| `inventor-part` | builds and drives parametric Inventor parts through COM, exports STEP |
-| `fea-check` | mesh convergence, textbook validation, equilibrium checks, publication-style figures |
+| `/cad-fea:size-part` | full loop: inputs, hand calc, CAD template, case script, mesh study, run, report |
+| `/cad-fea:abaqus-case` | Abaqus/CAE noGUI scripts, Python 2.7 pitfalls, odb extraction |
+| `/cad-fea:inventor-part` | parametric Inventor parts via COM, STEP export |
+| `/cad-fea:fea-check` | mesh convergence, textbook validation, equilibrium, figures |
 
-Needs: Windows, Python 3.9+, Inventor (tested 2026) and Abaqus/CAE (tested 2023) with licences. Without them the loop still runs on a fake FEA, for trying it out. Check a machine with `python cadfea/doctor.py`.
+Requires Windows, Python ≥ 3.9, Inventor (tested 2026), Abaqus/CAE (tested 2023). Without them: fake FEA only. Check: `python cadfea/doctor.py`.
 
-![The loop](docs/img/loop.svg)
+![Loop](docs/img/loop.svg)
 
-## Example: pin-loaded aluminium lug
+## Example: pin-loaded lug
 
-Minimise mass of a 6061-T6 lug (pin Ø10 mm, 5 kN) by changing head radius *R* and thickness *t*, with peak von Mises ≤ *F*<sub>ty</sub> / 1.25 and *R*/*d* ≥ 1.2. The hand calc uses the open-hole factor (Heywood), which is the wrong physics for a pin-loaded hole on purpose: the loop has to find that out.
+6061-T6, pin Ø10 mm, F = 5 kN. Variables *R*, *t*. Constraints: σ<sub>vM,peak</sub> ≤ F<sub>ty</sub>/1.25, *R*/*d* ≥ 1.2. Hand calc: open-hole K<sub>tn</sub> (Heywood), deliberately wrong for a pin-loaded hole.
 
-![Lug, first and final design](docs/img/lug_contours.png)
+![Lug](docs/img/lug_contours.png)
 
-*(a) Hand-calc optimum, checked in Abaqus: fails. (b) Final design. von Mises stress in MPa, C3D10, deformation ×1.*
+*von Mises (MPa), C3D10, unaveraged. (a) hand-calc optimum, (b) final design.*
 
-| | Hand calc only | Scalar correction | First-order correction |
+| | Hand calc | Scalar correction | First-order correction |
 |---|---|---|---|
 | *R* / *t* (mm) | 15.26 / 2.94 | 15.26 / 4.91 | 12.00 / 6.37 |
-| Mass (g) | 11.97 | 19.97 | **19.04** |
-| Peak von Mises, FEA (MPa) | 318 | 191 | 192 |
-| Margin of safety, FEA | −0.395 | +0.007 | +0.003 |
-| CAD + FEA runs (incl. final mesh check) | 1 | 3 | 11 |
+| *m* (g) | 11.97 | 19.97 | **19.04** |
+| σ<sub>vM,peak</sub> FEA (MPa) | 318 | 191 | 192 |
+| MS FEA | −0.395 | +0.007 | +0.003 |
+| CAD + FEA runs | 1 | 3 | 11 |
 
-The pin-loaded hole concentrates stress 1.55 to 1.67 times more than the open-hole formula predicts. The scalar correction fixes the level but keeps the hand calc's *R*. The first-order correction also measures how that factor changes with *R* and *t*, finds that it grows with *R*, and moves to the edge-distance limit: **4.7 % lighter** for 8 more runs.
+c = σ<sub>FEA</sub>/σ<sub>hand</sub> = 1.55 to 1.67. First-order correction finds ∂c/∂R > 0, moves to the edge-distance limit: −4.7 % mass for 8 extra runs.
 
-![Loop convergence](docs/img/loop_convergence.png)
+![Convergence](docs/img/loop_convergence.png)
 
-*(a) Mass and (b) lowest FEA margin of safety against cumulative CAD + FEA runs. (c) Verified designs in the (R, t) plane over lines of constant mass; crosses are the finite-difference runs for the gradient.*
+*(a) mass, (b) min MS<sub>FEA</sub> vs cumulative runs. (c) verified designs in (R, t), iso-mass lines; + = finite-difference runs.*
 
-## Is the FEA right?
+## Verification
 
 ![Validation](docs/img/validation.png)
 
-*(a) Plate with a central hole: net-section K<sub>tn</sub> against Heywood's formula. (b) Plate mesh convergence, d/W = 1/3, mesh factor 2 to 0.125. (c) Lug mesh convergence at R = 15, t = 6 mm, mesh factor 1 to 0.35.*
+*(a) plate with hole, K<sub>tn</sub> vs Heywood. (b) plate mesh convergence, d/W = 1/3. (c) lug mesh convergence, R = 15, t = 6 mm.*
 
 | Check | Result |
 |---|---|
 | K<sub>tn</sub> vs Heywood, d/W = 0.2 / 0.33 / 0.5 | +2.3 / +1.7 / +3.0 % |
-| Plate mesh convergence (factor 0.25 vs 0.125) | 0.1 % |
-| Lug mesh factor used in the loop (0.7) vs finest | +0.9 % |
-| Final designs re-run at half the element size | −1.5 % (first order), −1.1 % (scalar) |
-| STEP from Inventor vs geometry drawn in Abaqus | 195.48 vs 195.63 MPa (0.08 %) |
-| Inventor volume vs hand formula | 7051.0 vs 7051.0 mm³ |
-| Clamp reaction vs pin load | within 0.2 % |
+| Plate, mesh 0.25 vs 0.125 | 0.1 % |
+| Lug, loop mesh (0.7) vs finest | +0.9 % |
+| Final designs at half element size | −1.5 % / −1.1 % |
+| Inventor STEP vs native geometry | 195.48 / 195.63 MPa |
+| Inventor volume vs formula | 7051.0 / 7051.0 mm³ |
+| ΣRF vs applied load | < 0.2 % |
 
-Two findings worth knowing:
+- Peaks from unaveraged element-nodal values. Integration points read 2 to 11 % low at the notch.
+- Free tet mesh at factor 1: +11 % scatter. Final mesh check is mandatory (flag > 5 %).
 
-- **Read the peak at element nodes, not integration points.** At a notch the integration points sit below the surface and read 2 to 11 % low (unconservative). The loop uses unaveraged element-nodal values.
-- **A coarse free tet mesh can be off by +11 %** (panel b, mesh factor 1). Every final design is re-run at half the element size, and the loop flags it if the peak moves more than 5 %.
+## Method
 
-## Run without Claude
+- Scalar: c at the last design, 1 run per iteration. Corrects level, not trend.
+- First order: c(x) = c<sub>k</sub> + ∇c·(x − x<sub>k</sub>), forward differences (n extra runs), trust region, step accepted only if FEA-feasible and lighter (Alexandrov et al., Struct. Optim. 15, 1998).
+- MS = allowable / (applied × FoS) − 1.
 
-The engine is a plain Python package; everything above also runs from the command line.
+## CLI
 
 ```powershell
-python -m venv .venv; .venv\Scripts\activate
 pip install -e .[inventor,dev]
-pytest                                              # no CAD or solver needed
-python examples/lug/run_loop.py --cad none --fea fake   # try the loop without any licence
-python examples/lug/make_inventor_template.py       # builds lug_template.ipt in Inventor
-python examples/lug/run_loop.py                     # Inventor + Abaqus, first-order correction
-python examples/lug/run_loop.py --correction scalar
-python examples/plate_hole/run_validation.py        # validation runs
+pytest
+python examples/lug/run_loop.py --cad none --fea fake      # no licences
+python examples/lug/make_inventor_template.py
+python examples/lug/run_loop.py [--correction scalar]     # Inventor + Abaqus
+python examples/plate_hole/run_validation.py
 python examples/lug/mesh_study.py
-python examples/make_figures.py                     # all figures from the saved results
+python examples/make_figures.py
 ```
 
-Set `ABAQUS_CMD` if `abaqus` is not on the PATH (default `C:\SIMULIA\Commands\abaqus.bat`).
-
-## Your own part (by hand)
-
-Claude does this with the `size-part` skill. By hand:
-
-1. A **part template** (`.ipt`) whose dimensions are Inventor user parameters with the same names as your variables.
-2. A **case script** that Abaqus runs (`abaqus cae noGUI=case.py -- input.json result.json`): import the STEP, mesh, load, solve, return the responses. `cadfea/fea/kernel/abq_kernel.py` does the common steps (STEP import, bounding-box check against the parameters, job run, peak extraction, picture).
-3. A **Problem** with the hand calc:
+`ABAQUS_CMD` overrides the Abaqus command (default `abaqus` on PATH, then `C:\SIMULIA\Commands\abaqus.bat`).
 
 ```python
 class MyPart(Problem):
     variables = [Variable("t", 2.0, 20.0, 8.0, "mm")]
     fixed = {"F": 5000.0}
     def objective(self, p):  return mass(p)
-    def screen(self, p):     return {"peak_mises": my_hand_calc(p)}   # same key the FEA returns
+    def screen(self, p):     return {"peak_mises": hand_calc(p)}     # same key as the FEA response
     def margins(self, r, p): return {"yield": margin_of_safety(241.0, r["peak_mises"], 1.25)}
 
 res = CalibratedLoop(MyPart(), fea=AbaqusFea("case.py"), cad=InventorCad("part.ipt"),
                      correction="linear", mesh=0.7).run()
 ```
 
-## Method
-
-- **Scalar:** c = σ<sub>FEA</sub> / σ<sub>hand</sub> at the last design; one FEA per iteration. Corrects the level, not the trend.
-- **First order:** c(x) = c<sub>k</sub> + ∇c · (x − x<sub>k</sub>), gradient by finite differences (one extra run per variable), optimised in a trust region. A step is kept only if the FEA confirms it is feasible and lighter (Alexandrov, Dennis, Lewis & Torczon, *Struct. Optim.* 15, 1998).
-- Margin of safety: MS = allowable / (applied × FoS) − 1. Converged when 0 ≤ MS<sub>FEA</sub> ≤ 0.03.
+Template: Inventor user parameters named as the variables. Case script protocol: `abaqus cae noGUI=case.py -- input.json result.json`, helpers in `cadfea/fea/kernel/abq_kernel.py`.
 
 ## Limits
 
-- Linear elastic, small strain. Peak elastic stress against yield is a demo criterion, not a lug method (use ESDU 91008 or Bruhn D1 for real lugs).
-- Pin load as a cosine bearing pressure, no contact or clearance.
-- Free C3D10 tet mesh: peak values need the mesh check.
-- Continuous variables only; one optimum found per run (multi-start on the hand calc only).
+- Linear elastic, small strain. Peak stress vs yield is a demo criterion (real lugs: ESDU 91008, Bruhn D1).
+- Pin load as cosine bearing pressure, no contact.
+- Continuous variables, local optimum.
 
 ## Layout
 
 ```
-.claude-plugin/    plugin manifest, marketplace, icon
-skills/            the four Claude skills
-cadfea/           loop, design variables, report, plot style, doctor
-  cad/             Inventor (COM) backend, no-CAD backend
-  fea/             Abaqus runner, fake FEA for tests
-  fea/kernel/      helpers that run inside Abaqus (Python 2.7 and 3)
-examples/lug/      hand calc, Abaqus case script, Inventor template builder, loop driver, mesh study
-examples/plate_hole/  validation against Heywood
-tests/             loop tests with a fake FEA (run in CI)
+.claude-plugin/       manifest, marketplace, icon
+skills/               4 skills
+cadfea/               loop, variables, report, plot style, doctor
+  cad/                Inventor COM backend, no-CAD backend
+  fea/                Abaqus runner, fake FEA
+  fea/kernel/         runs inside Abaqus (Python 2.7 / 3)
+examples/lug/         hand calc, case script, template builder, driver, mesh study
+examples/plate_hole/  validation
+tests/                fake-FEA tests (CI)
 ```
 
-MIT licence.
+MIT
